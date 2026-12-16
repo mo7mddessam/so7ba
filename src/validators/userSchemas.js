@@ -1,0 +1,44 @@
+import { z } from 'zod';
+
+export const registerSchema = z.object({
+  display_name: z.string().min(1).max(50),
+  email: z.string().email(),
+  password: z.string().min(8),
+});
+
+export const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(1),
+});
+
+export const updateSchema = z.object({
+  display_name: z.string().min(1).max(50).optional(),
+  email: z.string().email().optional(),
+  password: z.string().min(8).optional(),
+  current_password: z.string().optional(),
+});
+
+export const deleteSchema = z.object({
+  password: z.string().min(1),
+});
+
+export const createGroupSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  description: z.string().trim().max(300).optional(),
+});
+
+export const updateGroupSchema = z.object({
+  name: z.string().trim().min(1).max(80).optional(),
+  description: z.string().trim().max(300).optional(),
+});
+export const joinGroupSchema = z.object({
+  invite_code: z.string().trim().min(1).max(12),
+});
+export const setRoleSchema = z.object({
+  role: z.enum(['admin', 'member']),
+});
+export const groupParamsSchema = z.object({
+  groupId: z.string().uuid().optional(),
+  userId: z.string().uuid().optional(),
+  requestId: z.string().uuid().optional(),
+});
