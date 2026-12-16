@@ -259,3 +259,27 @@ export async function transferOwnership(userId, groupId, targetUserId) {
     return { message: 'Ownership transferred' };
   });
 }
+
+export async function updatePenaltySettings(userId, groupId, settings) {
+  const me = await getMembership(userId, groupId);
+  if (me.role !== 'owner' && me.role !== 'admin') {
+    throw httpError(403, 'Only admins can change penalty settings');
+  }
+
+  const group = await Group.findByPk(groupId);
+  group.set(settings);
+
+  if (group.penalty_amount && !group.penalty_time) {
+    throw httpError(400, 'penalty_time is required');
+  }
+
+  await group.save();
+
+  return {
+    penalty_amount: group.penalty_amount,
+    penalty_time: group.penalty_time,
+    penalties_public: group.penalties_public,
+    penalize_alone: group.penalize_alone,
+    penalize_unlogged: group.penalize_unlogged,
+  };
+}

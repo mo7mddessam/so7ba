@@ -7,11 +7,15 @@ import {
   joinGroupSchema,
   setRoleSchema,
   groupParamsSchema,
+  penaltySettingsSchema,
 } from '../validators/userSchemas.js';
 import {
   create, join, remove, kick, update,
-  listMine, members, requests, approve, reject,changeRole,leave,transfer
+  listMine, members, requests, approve, reject,
+  changeRole, leave, transfer,
+  penaltySettings,
 } from '../controllers/groupController.js';
+import { list, paid } from '../controllers/penaltyController.js';
 
 const router = Router();
 
@@ -35,4 +39,8 @@ router.post('/:groupId/leave', leave);
 router.patch('/:groupId/members/:userId/role', validate(setRoleSchema), changeRole);
 router.post('/:groupId/members/:userId/transfer-ownership', transfer);
 
+router.patch('/:groupId/penalty-settings', validate(penaltySettingsSchema), penaltySettings);
+
+router.get('/:groupId/penalties', list);
+router.post('/:groupId/penalties/:penaltyId/done', validateParams(groupParamsSchema), paid);
 export default router;

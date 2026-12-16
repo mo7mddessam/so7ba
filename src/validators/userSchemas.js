@@ -43,4 +43,12 @@ export const groupParamsSchema = z.object({
   groupId: z.string().uuid().optional(),
   userId: z.string().uuid().optional(),
   requestId: z.string().uuid().optional(),
+  penaltyId: z.string().uuid().optional(),
+});
+export const penaltySettingsSchema = z.object({
+  penalty_amount: z.number().int().positive().nullable().optional(),
+  penalty_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+  penalties_public: z.boolean().optional(),
+  penalize_alone: z.boolean().optional(),
+  penalize_unlogged: z.boolean().optional(),
 });

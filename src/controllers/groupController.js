@@ -12,6 +12,7 @@ import {
   setMemberRole,
   leaveGroup,
   transferOwnership,
+  updatePenaltySettings,
 } from '../services/groupService.js';
 
 export async function create(req, res, next) {
@@ -143,4 +144,14 @@ export async function transfer(req, res, next) {
       await transferOwnership(req.user.id, req.params.groupId, req.params.userId)
     );
   } catch (err) { next(err); }
+}
+
+export async function penaltySettings(req, res, next) {
+  try {
+    res.status(200).json(
+      await updatePenaltySettings(req.user.id, req.params.groupId, req.body)
+    );
+  } catch (err) {
+    next(err);
+  }
 }

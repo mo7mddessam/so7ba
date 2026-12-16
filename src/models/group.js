@@ -10,6 +10,11 @@ const Group = sequelize.define(
     owner_id: { type: DataTypes.UUID, allowNull: false },
     description: { type: DataTypes.STRING(300) },
     gender: { type: DataTypes.STRING(6) },
+    penalty_amount: { type: DataTypes.INTEGER },
+    penalty_time: { type: DataTypes.STRING(5) },
+    penalties_public: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+    penalize_alone: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+    penalize_unlogged: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
   },
   { tableName: 'groups', underscored: true, timestamps: true }
 );
