@@ -2,6 +2,8 @@ import User from './user.js';
 import Group from './group.js';
 import Membership from './membership.js';
 import JoinRequest from './joinRequest.js';
+import PrayerLog from './prayerLog.js';
+import NaflLog from './naflLog.js';
 
 Group.belongsTo(User, { as: 'owner', foreignKey: 'owner_id' });
 User.hasMany(Group, { as: 'ownedGroups', foreignKey: 'owner_id' });
@@ -18,4 +20,11 @@ JoinRequest.belongsTo(User, { foreignKey: 'user_id' });
 JoinRequest.belongsTo(Group, { foreignKey: 'group_id' });
 User.hasMany(JoinRequest, { foreignKey: 'user_id' });
 Group.hasMany(JoinRequest, { foreignKey: 'group_id' });
-export { User, Group, Membership, JoinRequest };
+
+PrayerLog.belongsTo(User, { foreignKey: 'user_id' });
+User.hasMany(PrayerLog, { foreignKey: 'user_id' });
+
+NaflLog.belongsTo(User, { foreignKey: 'user_id' });
+User.hasMany(NaflLog, { foreignKey: 'user_id' });
+
+export { User, Group, Membership, JoinRequest, PrayerLog, NaflLog };

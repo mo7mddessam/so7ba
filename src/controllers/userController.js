@@ -8,8 +8,8 @@ import {
 
 export async function register(req, res, next) {
   try {
-    const { display_name, email, password } = req.body;
-    const user = await registerUser({ display_name, email, password });
+    const { display_name, email, password, gender } = req.body;
+    const user = await registerUser({ display_name, email, password, gender });
     res.status(201).json(user);
   } catch (err) {
     next(err);
@@ -37,12 +37,13 @@ export async function getMe(req, res, next) {
 
 export async function updateMe(req, res, next) {
   try {
-    const { display_name, email, password, current_password } = req.body;
+    const { display_name, email, password, current_password, gender } = req.body;
     const user = await updateUser(req.user.id, {
       display_name,
       email,
       password,
       current_password,
+      gender,
     });
     res.status(200).json(user);
   } catch (err) {

@@ -4,6 +4,7 @@ export const registerSchema = z.object({
   display_name: z.string().min(1).max(50),
   email: z.string().email(),
   password: z.string().min(8),
+  gender: z.enum(['male', 'female']),
 });
 
 export const loginSchema = z.object({
@@ -16,6 +17,7 @@ export const updateSchema = z.object({
   email: z.string().email().optional(),
   password: z.string().min(8).optional(),
   current_password: z.string().optional(),
+  gender: z.enum(['male', 'female']).optional(),
 });
 
 export const deleteSchema = z.object({
