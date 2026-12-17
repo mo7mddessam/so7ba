@@ -52,3 +52,8 @@ export const penaltySettingsSchema = z.object({
   penalize_alone: z.boolean().optional(),
   penalize_unlogged: z.boolean().optional(),
 });
+export const excuseSchema = z.object({ excuse: z.string().trim().min(3).max(300) });
+export const reviewSchema = z.object({ accept: z.boolean() });
+export const previewSchema = z.object({
+  invite_code: z.string().trim().min(1).max(12),
+});

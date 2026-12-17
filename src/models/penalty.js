@@ -11,6 +11,7 @@ const Penalty = sequelize.define(
     prayer: { type: DataTypes.STRING(10), allowNull: false },
     amount: { type: DataTypes.INTEGER, allowNull: false },
     status: { type: DataTypes.STRING(10), allowNull: false, defaultValue: 'pending' },
+    excuse: { type: DataTypes.STRING(300) },
   },
   { tableName: 'penalties', underscored: true, timestamps: true }
 );

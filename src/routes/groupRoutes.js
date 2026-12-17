@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { authenticate } from '../middlewares/authMiddleware.js';
-import { validate,validateParams } from '../middlewares/validate.js';
+import { validate, validateParams } from '../middlewares/validate.js';
 import {
   createGroupSchema,
   updateGroupSchema,
@@ -8,22 +8,28 @@ import {
   setRoleSchema,
   groupParamsSchema,
   penaltySettingsSchema,
+  excuseSchema,
+  reviewSchema,
 } from '../validators/userSchemas.js';
 import {
   create, join, remove, kick, update,
   listMine, members, requests, approve, reject,
   changeRole, leave, transfer,
-  penaltySettings,
+  penaltySettings, preview,
 } from '../controllers/groupController.js';
-import { list, paid } from '../controllers/penaltyController.js';
+import { list, paid, excuse, review } from '../controllers/penaltyController.js';
 
 const router = Router();
 
 router.use(authenticate);
-router.use('/:groupId', validateParams(groupParamsSchema));
+
+// مسارات من غير :groupId (لازم تكون فوق الـ router.use بتاع الـ params)
 router.get('/', listMine);
 router.post('/', validate(createGroupSchema), create);
 router.post('/join', validate(joinGroupSchema), join);
+router.get('/preview', preview);
+
+router.use('/:groupId', validateParams(groupParamsSchema));
 
 router.patch('/:groupId', validate(updateGroupSchema), update);
 router.delete('/:groupId', remove);
@@ -43,4 +49,7 @@ router.patch('/:groupId/penalty-settings', validate(penaltySettingsSchema), pena
 
 router.get('/:groupId/penalties', list);
 router.post('/:groupId/penalties/:penaltyId/done', validateParams(groupParamsSchema), paid);
+router.post('/:groupId/penalties/:penaltyId/excuse', validateParams(groupParamsSchema), validate(excuseSchema), excuse);
+router.post('/:groupId/penalties/:penaltyId/review', validateParams(groupParamsSchema), validate(reviewSchema), review);
+
 export default router;

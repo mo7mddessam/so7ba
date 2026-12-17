@@ -283,3 +283,25 @@ export async function updatePenaltySettings(userId, groupId, settings) {
     penalize_unlogged: group.penalize_unlogged,
   };
 }
+
+export async function previewGroup(invite_code) {
+  const group = await Group.findOne({ where: { invite_code } });
+  if (!group) throw httpError(404, 'Invalid invite code');
+
+  const hasPenalty = Boolean(group.penalty_amount);
+
+  return {
+    name: group.name,
+    description: group.description,
+    penalties: hasPenalty
+      ? {
+          amount: group.penalty_amount,
+          time: group.penalty_time,
+          for_missed: true,
+          for_alone: group.penalize_alone,
+          for_unlogged: group.penalize_unlogged,
+          visible_to_all: group.penalties_public,
+        }
+      : null,
+  };
+}

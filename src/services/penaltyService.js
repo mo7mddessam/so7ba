@@ -27,6 +27,7 @@ export async function listPenalties(userId, groupId) {
     prayer: p.prayer,
     amount: p.amount,
     status: p.status,
+    excuse: me.role !== 'member' || p.user_id === userId ? p.excuse : undefined,
   }));
 }
 
@@ -37,8 +38,36 @@ export async function markPaid(userId, groupId, penaltyId) {
     where: { id: penaltyId, group_id: groupId, user_id: userId },
   });
   if (!penalty) throw httpError(404, 'Penalty not found');
+  if (penalty.status !== 'pending') throw httpError(409, 'Penalty is not pending');
 
   penalty.status = 'done';
   await penalty.save();
   return { message: 'Marked as paid' };
+}
+
+export async function sendExcuse(userId, groupId, penaltyId, excuse) {
+  await getMembership(userId, groupId);
+  const penalty = await Penalty.findOne({
+    where: { id: penaltyId, group_id: groupId, user_id: userId, status: 'pending' },
+  });
+  if (!penalty) throw httpError(404, 'Penalty not found');
+
+  await penalty.update({ excuse, status: 'review' });
+  return { message: 'Excuse sent' };
+}
+
+export async function reviewExcuse(userId, groupId, penaltyId, accept) {
+  const me = await getMembership(userId, groupId);
+  if (me.role === 'member') throw httpError(403, 'Only admins can review excuses');
+
+  const penalty = await Penalty.findOne({
+    where: { id: penaltyId, group_id: groupId, status: 'review' },
+  });
+  if (!penalty) throw httpError(404, 'Excuse not found');
+  if (penalty.user_id === userId && me.role !== 'owner') {
+    throw httpError(403, 'You cannot review your own excuse');
+  }
+
+  await penalty.update({ status: accept ? 'cancelled' : 'pending' });
+  return { message: accept ? 'Excuse accepted' : 'Excuse rejected' };
 }
