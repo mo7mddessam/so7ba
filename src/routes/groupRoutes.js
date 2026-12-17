@@ -21,12 +21,13 @@ import { list, paid, excuse, review } from '../controllers/penaltyController.js'
 import { garden } from '../controllers/treeController.js';
 import * as vacation from '../controllers/vacationController.js';
 import { vacationSchema, vacationSettingsSchema } from '../validators/vacationSchemas.js';
-
+import { results, prize } from '../controllers/resultsController.js';
+import * as dua from '../controllers/duaController.js';
+import { duaSchema, duaParamsSchema } from '../validators/duaSchemas.js';
 const router = Router();
 
 router.use(authenticate);
 
-// مسارات من غير :groupId (لازم تكون فوق الـ router.use بتاع الـ params)
 router.get('/', listMine);
 router.post('/', validate(createGroupSchema), create);
 router.post('/join', validate(joinGroupSchema), join);
@@ -61,4 +62,12 @@ router.post('/:groupId/vacation', validate(vacationSchema), vacation.start);
 router.delete('/:groupId/vacation', vacation.end);
 router.delete('/:groupId/members/:userId/vacation', validateParams(groupParamsSchema), vacation.cancel);
 router.patch('/:groupId/vacation-settings', validate(vacationSettingsSchema), vacation.settings);
+
+router.get('/:groupId/results', results);
+router.put('/:groupId/prize', prize);
+
+router.get('/:groupId/duas', dua.list);
+router.post('/:groupId/duas', validate(duaSchema), dua.add);
+router.post('/:groupId/duas/:duaId/amen', validateParams(duaParamsSchema), dua.amen);
+router.delete('/:groupId/duas/:duaId', validateParams(duaParamsSchema), dua.remove);
 export default router;

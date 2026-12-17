@@ -7,6 +7,8 @@ import NaflLog from './naflLog.js';
 import Penalty from './penalty.js';
 import Vacation from './vacation.js';
 import StreakShield from './streakShield.js';
+import Dua from './dua.js';
+import DuaAmen from './duaAmen.js';
 
 Group.belongsTo(User, { as: 'owner', foreignKey: 'owner_id' });
 User.hasMany(Group, { as: 'ownedGroups', foreignKey: 'owner_id' });
@@ -36,4 +38,7 @@ Penalty.belongsTo(Group, { foreignKey: 'group_id' });
 Vacation.belongsTo(User, { foreignKey: 'user_id' });
 Vacation.belongsTo(Group, { foreignKey: 'group_id' });
 StreakShield.belongsTo(User, { foreignKey: 'user_id' });
-export { User, Group, Membership, JoinRequest, PrayerLog, NaflLog, Penalty, Vacation, StreakShield };
+
+Dua.belongsTo(User, { foreignKey: 'user_id' });
+Dua.hasMany(DuaAmen, { foreignKey: 'dua_id' });
+export { User, Group, Membership, JoinRequest, PrayerLog, NaflLog, Penalty, Vacation, StreakShield,Dua,DuaAmen };
