@@ -27,6 +27,8 @@ import { duaSchema, duaParamsSchema } from '../validators/duaSchemas.js';
 import { cheerController } from '../controllers/encouragementController.js';
 import * as buddy from '../controllers/buddyController.js';
 import { buddyParamsSchema } from '../validators/buddySchemas.js';
+import * as quran from '../controllers/quranController.js';
+import { quranSchema } from '../validators/quranSchemas.js';
 
 const router = Router();
 
@@ -82,4 +84,7 @@ router.get('/:groupId/buddy', buddy.get);
 router.post('/:groupId/buddy/:userId', validateParams(buddyParamsSchema), buddy.request);
 router.post('/:groupId/buddy/:userId/accept', validateParams(buddyParamsSchema), buddy.accept);
 router.delete('/:groupId/buddy/:userId', validateParams(buddyParamsSchema), buddy.remove);
+
+router.get('/:groupId/quran', validateParams(groupParamsSchema), quran.today);
+router.put('/:groupId/quran', validateParams(groupParamsSchema), validate(quranSchema), quran.set);
 export default router;

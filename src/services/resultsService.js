@@ -7,6 +7,7 @@ import { POINTS } from './leaderboardService.js';
 import {
   NAFL_POINTS, NAFL_DAILY_CAP, RAWATIB, RAWATIB_BONUS, DUHA_QIYAM_BONUS,
 } from '../constants/nawafil.js';
+import { QURAN_BONUS } from '../constants/quran.js';
 
 async function getMembership(userId, groupId) {
   const m = await Membership.findOne({ where: { user_id: userId, group_id: groupId } });
@@ -52,6 +53,9 @@ export async function monthlyResults(userId, groupId, month) {
             AND (p.status = 'jamaa'
                  OR (u.gender = 'female' AND p.status IN ('alone', 'excused')))
           GROUP BY p.date HAVING COUNT(*) = 5) j)
+      + :quranBonus * (SELECT COUNT(*) FROM quran_logs q
+          WHERE q.user_id = u.id AND q.group_id = :groupId
+            AND q.done AND q.date BETWEEN :start AND :end)
     )::int AS score
     FROM memberships ms
     JOIN users u ON u.id = ms.user_id
@@ -64,6 +68,7 @@ export async function monthlyResults(userId, groupId, month) {
         cap: NAFL_DAILY_CAP, perNafl: NAFL_POINTS,
         rawatib: RAWATIB, rawatibCount: RAWATIB.length,
         rawatibBonus: RAWATIB_BONUS, extraBonus: DUHA_QIYAM_BONUS,
+        quranBonus: QURAN_BONUS,
       },
       type: QueryTypes.SELECT,
     }

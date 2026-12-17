@@ -10,6 +10,7 @@ import {
   RAWATIB_BONUS,
   DUHA_QIYAM_BONUS,
 } from '../constants/nawafil.js';
+import { QURAN_BONUS } from '../constants/quran.js';
 
 export const POINTS = `CASE
   WHEN p.status IN ('jamaa', 'excused') THEN 10
@@ -47,13 +48,13 @@ export async function groupsRanking() {
     groups.map(async (g) => {
       const nafl = sum(await naflScores(g.id));
       const bonus = sum(await jamaaBonuses(g.id));
-
+      const quran = sum(await quranBonuses(g.id));
       return {
         id: g.id,
         name: g.name,
         gender: g.gender,
         members: g.members,
-        score: Math.round((g.fard + nafl + bonus) / g.members),
+        score: Math.round((g.fard + nafl + bonus + quran) / g.members),
       };
     })
   );
@@ -125,6 +126,22 @@ async function jamaaBonuses(groupId) {
 
   return Object.fromEntries(rows.map((r) => [r.user_id, r.days * ALL_JAMAA_BONUS]));
 }
+async function quranBonuses(groupId) {
+  const rows = await run(
+    `
+    SELECT q.user_id, COUNT(*)::int AS days
+    FROM quran_logs q
+    JOIN memberships m ON m.user_id = q.user_id AND m.group_id = q.group_id
+    WHERE q.group_id = :groupId
+      AND q.done
+      AND q.date BETWEEN CAST(:date AS date) - 6 AND CAST(:date AS date)
+    GROUP BY q.user_id
+    `,
+    { groupId }
+  );
+
+  return Object.fromEntries(rows.map((r) => [r.user_id, r.days * QURAN_BONUS]));
+}
 
 export async function membersRanking(userId, groupId) {
   const isMember = await Membership.findOne({
@@ -147,11 +164,13 @@ export async function membersRanking(userId, groupId) {
 
   const nafl = await naflScores(groupId);
   const bonus = await jamaaBonuses(groupId);
+  const quran = await quranBonuses(groupId);
 
   return fard
     .map((r) => {
       const naflPoints = nafl[r.id] ?? 0;
       const bonusPoints = bonus[r.id] ?? 0;
+      const quranPoints = quran[r.id] ?? 0;
 
       return {
         id: r.id,
@@ -159,7 +178,8 @@ export async function membersRanking(userId, groupId) {
         fard: r.score,
         nafl: naflPoints,
         bonus: bonusPoints,
-        score: r.score + naflPoints + bonusPoints,
+        quran: quranPoints,
+        score: r.score + naflPoints + bonusPoints + quranPoints,
       };
     })
     .sort((a, b) => b.score - a.score);
