@@ -19,6 +19,8 @@ import {
 } from '../controllers/groupController.js';
 import { list, paid, excuse, review } from '../controllers/penaltyController.js';
 import { garden } from '../controllers/treeController.js';
+import * as vacation from '../controllers/vacationController.js';
+import { vacationSchema, vacationSettingsSchema } from '../validators/vacationSchemas.js';
 
 const router = Router();
 
@@ -54,4 +56,9 @@ router.post('/:groupId/penalties/:penaltyId/excuse', validateParams(groupParamsS
 router.post('/:groupId/penalties/:penaltyId/review', validateParams(groupParamsSchema), validate(reviewSchema), review);
 
 router.get('/:groupId/garden', garden);
+
+router.post('/:groupId/vacation', validate(vacationSchema), vacation.start);
+router.delete('/:groupId/vacation', vacation.end);
+router.delete('/:groupId/members/:userId/vacation', validateParams(groupParamsSchema), vacation.cancel);
+router.patch('/:groupId/vacation-settings', validate(vacationSettingsSchema), vacation.settings);
 export default router;

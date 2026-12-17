@@ -1,4 +1,5 @@
-import { Group, Membership, User, PrayerLog, Penalty } from '../models/index.js';
+import { Op } from 'sequelize';
+import { Group, Membership, User, PrayerLog, Penalty, Vacation } from '../models/index.js';
 import { getPrayerTime } from './prayerTimes.js';
 
 const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -40,6 +41,16 @@ export async function calculatePenalties() {
 
     for (const member of members) {
       if (day.format(member.createdAt) >= date) continue;
+
+      const onVacation = await Vacation.findOne({
+        where: {
+          user_id: member.user_id,
+          group_id: group.id,
+          start_date: { [Op.lte]: date },
+          end_date: { [Op.gte]: date },
+        },
+      });
+      if (onVacation) continue;
 
       const logs = await PrayerLog.findAll({
         where: { user_id: member.user_id, date },

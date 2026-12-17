@@ -7,6 +7,7 @@ import leaderboardRoutes from './routes/leaderboardRoutes.js';
 import { errorHandler } from './middlewares/errorMiddleware.js';
 import naflRoutes from './routes/naflRoutes.js';
 import treeRoutes from './routes/treeRoutes.js';
+import streakRoutes from './routes/streakRoutes.js';
 
 const app = express();
 app.use(express.json());
@@ -22,6 +23,7 @@ app.use('/prayers', prayerRoutes);
 app.use('/leaderboard', leaderboardRoutes);
 app.use('/nawafil', naflRoutes);
 app.use('/trees', treeRoutes);
+app.use('/streak', streakRoutes);
 app.use(errorHandler);
 
 export default app;

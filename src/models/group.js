@@ -15,6 +15,7 @@ const Group = sequelize.define(
     penalties_public: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
     penalize_alone: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
     penalize_unlogged: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+    max_vacation_days: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 14 },
   },
   { tableName: 'groups', underscored: true, timestamps: true }
 );
