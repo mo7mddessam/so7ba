@@ -11,6 +11,7 @@ import {
   DUHA_QIYAM_BONUS,
 } from '../constants/nawafil.js';
 import { QURAN_BONUS } from '../constants/quran.js';
+import { ADHKAR_BONUS } from '../constants/adhkar.js';
 
 export const POINTS = `CASE
   WHEN p.status IN ('jamaa', 'excused') THEN 10
@@ -18,12 +19,104 @@ export const POINTS = `CASE
   WHEN p.status = 'qadaa' THEN 3
   ELSE 0 END`;
 
+const ALL_JAMAA_BONUS = 10;
+
 async function run(sql, replacements = {}) {
   const { date } = await getPrayerTime('fajr', new Date());
   return sequelize.query(sql, {
     replacements: { ...replacements, date },
     type: QueryTypes.SELECT,
   });
+}
+
+async function naflScores(groupId) {
+  const rows = await run(
+    `
+    SELECT d.user_id, SUM(LEAST(d.points, :cap))::int AS total
+    FROM (
+      SELECT n.user_id, n.date,
+        COUNT(*) * :perNafl
+        + CASE WHEN COUNT(*) FILTER (WHERE n.type IN (:rawatib)) = :rawatibCount
+               THEN :rawatibBonus ELSE 0 END
+        + CASE WHEN COUNT(*) FILTER (WHERE n.type IN ('duha', 'qiyam')) > 0
+               THEN :extraBonus ELSE 0 END AS points
+      FROM nafl_logs n
+      JOIN memberships m ON m.user_id = n.user_id
+      WHERE m.group_id = :groupId
+        AND n.date BETWEEN CAST(:date AS date) - 6 AND CAST(:date AS date)
+      GROUP BY n.user_id, n.date
+    ) d
+    GROUP BY d.user_id
+    `,
+    {
+      groupId,
+      cap: NAFL_DAILY_CAP,
+      perNafl: NAFL_POINTS,
+      rawatib: RAWATIB,
+      rawatibCount: RAWATIB.length,
+      rawatibBonus: RAWATIB_BONUS,
+      extraBonus: DUHA_QIYAM_BONUS,
+    }
+  );
+
+  return Object.fromEntries(rows.map((r) => [r.user_id, r.total]));
+}
+
+async function jamaaBonuses(groupId) {
+  const rows = await run(
+    `
+    SELECT d.user_id, COUNT(*)::int AS days
+    FROM (
+      SELECT p.user_id, p.date
+      FROM prayer_logs p
+      JOIN memberships m ON m.user_id = p.user_id
+      JOIN users u ON u.id = p.user_id
+      WHERE m.group_id = :groupId
+        AND p.date BETWEEN CAST(:date AS date) - 6 AND CAST(:date AS date)
+        AND (p.status = 'jamaa'
+             OR (u.gender = 'female' AND p.status IN ('alone', 'excused')))
+      GROUP BY p.user_id, p.date
+      HAVING COUNT(*) = 5
+    ) d
+    GROUP BY d.user_id
+    `,
+    { groupId }
+  );
+
+  return Object.fromEntries(rows.map((r) => [r.user_id, r.days * ALL_JAMAA_BONUS]));
+}
+
+async function quranBonuses(groupId) {
+  const rows = await run(
+    `
+    SELECT q.user_id, COUNT(*)::int AS days
+    FROM quran_logs q
+    JOIN memberships m ON m.user_id = q.user_id AND m.group_id = q.group_id
+    WHERE q.group_id = :groupId
+      AND q.done
+      AND q.date BETWEEN CAST(:date AS date) - 6 AND CAST(:date AS date)
+    GROUP BY q.user_id
+    `,
+    { groupId }
+  );
+
+  return Object.fromEntries(rows.map((r) => [r.user_id, r.days * QURAN_BONUS]));
+}
+
+async function adhkarBonuses(groupId) {
+  const rows = await run(
+    `
+    SELECT a.user_id, SUM(a.morning::int + a.evening::int)::int AS times
+    FROM adhkar_logs a
+    JOIN memberships m ON m.user_id = a.user_id AND m.group_id = a.group_id
+    WHERE a.group_id = :groupId
+      AND a.date BETWEEN CAST(:date AS date) - 6 AND CAST(:date AS date)
+    GROUP BY a.user_id
+    `,
+    { groupId }
+  );
+
+  return Object.fromEntries(rows.map((r) => [r.user_id, r.times * ADHKAR_BONUS]));
 }
 
 export async function groupsRanking() {
@@ -49,98 +142,19 @@ export async function groupsRanking() {
       const nafl = sum(await naflScores(g.id));
       const bonus = sum(await jamaaBonuses(g.id));
       const quran = sum(await quranBonuses(g.id));
+      const adhkar = sum(await adhkarBonuses(g.id));
+
       return {
         id: g.id,
         name: g.name,
         gender: g.gender,
         members: g.members,
-        score: Math.round((g.fard + nafl + bonus + quran) / g.members),
+        score: Math.round((g.fard + nafl + bonus + quran + adhkar) / g.members),
       };
     })
   );
 
   return results.sort((a, b) => b.score - a.score).slice(0, 20);
-}
-
-async function naflScores(groupId) {
-  const { date } = await getPrayerTime('fajr', new Date());
-
-  const rows = await sequelize.query(
-    `
-    SELECT d.user_id, SUM(LEAST(d.points, :cap))::int AS total
-    FROM (
-      SELECT n.user_id, n.date,
-        COUNT(*) * :perNafl
-        + CASE WHEN COUNT(*) FILTER (WHERE n.type IN (:rawatib)) = :rawatibCount
-               THEN :rawatibBonus ELSE 0 END
-        + CASE WHEN COUNT(*) FILTER (WHERE n.type IN ('duha', 'qiyam')) > 0
-               THEN :extraBonus ELSE 0 END AS points
-      FROM nafl_logs n
-      JOIN memberships m ON m.user_id = n.user_id
-      WHERE m.group_id = :groupId
-        AND n.date BETWEEN CAST(:date AS date) - 6 AND CAST(:date AS date)
-      GROUP BY n.user_id, n.date
-    ) d
-    GROUP BY d.user_id
-    `,
-    {
-      replacements: {
-        groupId,
-        date,
-        cap: NAFL_DAILY_CAP,
-        perNafl: NAFL_POINTS,
-        rawatib: RAWATIB,
-        rawatibCount: RAWATIB.length,
-        rawatibBonus: RAWATIB_BONUS,
-        extraBonus: DUHA_QIYAM_BONUS,
-      },
-      type: QueryTypes.SELECT,
-    }
-  );
-
-  return Object.fromEntries(rows.map((r) => [r.user_id, r.total]));
-}
-
-const ALL_JAMAA_BONUS = 10;
-
-async function jamaaBonuses(groupId) {
-  const rows = await run(
-    `
-    SELECT d.user_id, COUNT(*)::int AS days
-    FROM (
-      SELECT p.user_id, p.date
-      FROM prayer_logs p
-      JOIN memberships m ON m.user_id = p.user_id
-      JOIN users u ON u.id = p.user_id
-      WHERE m.group_id = :groupId
-        AND p.date BETWEEN CAST(:date AS date) - 6 AND CAST(:date AS date)
-        AND (p.status = 'jamaa'
-             OR (u.gender = 'female' AND p.status IN ('alone', 'excused')))
-      GROUP BY p.user_id, p.date
-      HAVING COUNT(*) = 5
-    ) d
-    GROUP BY d.user_id
-    `,
-    { groupId }
-  );
-
-  return Object.fromEntries(rows.map((r) => [r.user_id, r.days * ALL_JAMAA_BONUS]));
-}
-async function quranBonuses(groupId) {
-  const rows = await run(
-    `
-    SELECT q.user_id, COUNT(*)::int AS days
-    FROM quran_logs q
-    JOIN memberships m ON m.user_id = q.user_id AND m.group_id = q.group_id
-    WHERE q.group_id = :groupId
-      AND q.done
-      AND q.date BETWEEN CAST(:date AS date) - 6 AND CAST(:date AS date)
-    GROUP BY q.user_id
-    `,
-    { groupId }
-  );
-
-  return Object.fromEntries(rows.map((r) => [r.user_id, r.days * QURAN_BONUS]));
 }
 
 export async function membersRanking(userId, groupId) {
@@ -158,19 +172,21 @@ export async function membersRanking(userId, groupId) {
       AND p.date BETWEEN CAST(:date AS date) - 6 AND CAST(:date AS date)
     WHERE m.group_id = :groupId
     GROUP BY u.id
-  `,
+    `,
     { groupId }
   );
 
   const nafl = await naflScores(groupId);
   const bonus = await jamaaBonuses(groupId);
   const quran = await quranBonuses(groupId);
+  const adhkar = await adhkarBonuses(groupId);
 
   return fard
     .map((r) => {
       const naflPoints = nafl[r.id] ?? 0;
       const bonusPoints = bonus[r.id] ?? 0;
       const quranPoints = quran[r.id] ?? 0;
+      const adhkarPoints = adhkar[r.id] ?? 0;
 
       return {
         id: r.id,
@@ -179,7 +195,8 @@ export async function membersRanking(userId, groupId) {
         nafl: naflPoints,
         bonus: bonusPoints,
         quran: quranPoints,
-        score: r.score + naflPoints + bonusPoints + quranPoints,
+        adhkar: adhkarPoints,
+        score: r.score + naflPoints + bonusPoints + quranPoints + adhkarPoints,
       };
     })
     .sort((a, b) => b.score - a.score);

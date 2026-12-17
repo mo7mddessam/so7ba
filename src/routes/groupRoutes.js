@@ -29,6 +29,8 @@ import * as buddy from '../controllers/buddyController.js';
 import { buddyParamsSchema } from '../validators/buddySchemas.js';
 import * as quran from '../controllers/quranController.js';
 import { quranSchema } from '../validators/quranSchemas.js';
+import * as adhkar from '../controllers/adhkarController.js';
+import { adhkarSchema } from '../validators/adhkarSchemas.js';
 
 const router = Router();
 
@@ -87,4 +89,7 @@ router.delete('/:groupId/buddy/:userId', validateParams(buddyParamsSchema), budd
 
 router.get('/:groupId/quran', validateParams(groupParamsSchema), quran.today);
 router.put('/:groupId/quran', validateParams(groupParamsSchema), validate(quranSchema), quran.set);
+
+router.get('/:groupId/adhkar', validateParams(groupParamsSchema), adhkar.today);
+router.put('/:groupId/adhkar', validateParams(groupParamsSchema), validate(adhkarSchema), adhkar.set);
 export default router;
