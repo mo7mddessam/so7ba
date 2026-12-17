@@ -13,3 +13,5 @@ const make = (minutes, limit, options = {}) =>
 export const globalLimiter = make(15, 300);
 export const loginLimiter = make(15, 5, { skipSuccessfulRequests: true });
 export const registerLimiter = make(60, 10);
+export const forgotLimiter = make(15, 3);
+export const resetLimiter = make(15, 10, { skipSuccessfulRequests: true });
