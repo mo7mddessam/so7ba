@@ -17,6 +17,7 @@ const Group = sequelize.define(
     penalize_unlogged: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
     max_vacation_days: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 14 },
     monthly_prize: { type: DataTypes.STRING(200) },
+    image_key: { type: DataTypes.STRING },
   },
   { tableName: 'groups', underscored: true, timestamps: true }
 );

@@ -2,6 +2,7 @@ import { QueryTypes } from 'sequelize';
 import sequelize from '../config/db.js';
 import { Membership } from '../models/index.js';
 import { httpError } from '../utils/httpError.js';
+import { cached } from '../utils/cache.js';
 import { getPrayerTime } from './prayerTimes.js';
 import {
   NAFL_POINTS, NAFL_DAILY_CAP, RAWATIB, RAWATIB_BONUS, DUHA_QIYAM_BONUS,
@@ -111,7 +112,7 @@ async function extraScores(groupId) {
   return { nafl, bonus, quran, adhkar, fasting, sadaqa };
 }
 
-export async function groupsRanking() {
+async function computeGroupsRanking() {
   const groups = await run(
     `
     SELECT g.id, g.name, g.gender,
@@ -146,6 +147,8 @@ export async function groupsRanking() {
 
   return results.sort((a, b) => b.score - a.score).slice(0, 20);
 }
+
+export const groupsRanking = () => cached('ranking:groups', 60, computeGroupsRanking);
 
 export async function membersRanking(userId, groupId) {
   const isMember = await Membership.findOne({

@@ -7,6 +7,7 @@ import {
 } from '../middlewares/rateLimiters.js';
 import { registerSchema, loginSchema } from '../validators/userSchemas.js';
 import { forgotSchema, resetSchema } from '../validators/passwordSchemas.js';
+import { googleLogin } from '../services/googleService.js';
 
 const router = Router();
 
@@ -14,5 +15,11 @@ router.post('/register', registerLimiter, validate(registerSchema), register);
 router.post('/login', loginLimiter, validate(loginSchema), login);
 router.post('/forgot-password', forgotLimiter, validate(forgotSchema), password.forgot);
 router.post('/reset-password', resetLimiter, validate(resetSchema), password.reset);
-
+router.post('/google', loginLimiter, async (req, res, next) => {
+  try {
+    res.json(await googleLogin(String(req.body?.idToken ?? '')));
+  } catch (err) {
+    next(err);
+  }
+});
 export default router;

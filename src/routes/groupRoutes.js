@@ -33,6 +33,8 @@ import * as adhkar from '../controllers/adhkarController.js';
 import { adhkarSchema } from '../validators/adhkarSchemas.js';
 import * as challenge from '../controllers/challengeController.js';
 import { challengeSchema } from '../validators/challengeSchemas.js';
+import * as image from '../controllers/imageController.js';
+import { uploadImage } from '../middlewares/upload.js';
 
 const router = Router();
 
@@ -97,4 +99,8 @@ router.put('/:groupId/adhkar', validateParams(groupParamsSchema), validate(adhka
 
 router.get('/:groupId/challenges', validateParams(groupParamsSchema), challenge.today);
 router.put('/:groupId/challenges', validateParams(groupParamsSchema), validate(challengeSchema), challenge.save);
+
+router.put('/:groupId/image', validateParams(groupParamsSchema), uploadImage, image.setGroup);
+router.get('/:groupId/image', validateParams(groupParamsSchema), image.getGroup);
+
 export default router;

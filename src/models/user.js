@@ -9,6 +9,8 @@ const User = sequelize.define(
     password_hash: { type: DataTypes.STRING, allowNull: false },
     display_name: { type: DataTypes.STRING(50), allowNull: false },
     gender: { type: DataTypes.STRING(6) },
+    google_id: { type: DataTypes.STRING, unique: true },
+    avatar_key: { type: DataTypes.STRING },
   },
   { tableName: 'users', underscored: true, timestamps: true }
 );
