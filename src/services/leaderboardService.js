@@ -4,14 +4,11 @@ import { Membership } from '../models/index.js';
 import { httpError } from '../utils/httpError.js';
 import { getPrayerTime } from './prayerTimes.js';
 import {
-  NAFL_POINTS,
-  NAFL_DAILY_CAP,
-  RAWATIB,
-  RAWATIB_BONUS,
-  DUHA_QIYAM_BONUS,
+  NAFL_POINTS, NAFL_DAILY_CAP, RAWATIB, RAWATIB_BONUS, DUHA_QIYAM_BONUS,
 } from '../constants/nawafil.js';
 import { QURAN_BONUS } from '../constants/quran.js';
 import { ADHKAR_BONUS } from '../constants/adhkar.js';
+import { SADAQA_POINTS } from '../constants/challenges.js';
 
 export const POINTS = `CASE
   WHEN p.status IN ('jamaa', 'excused') THEN 10
@@ -28,6 +25,8 @@ async function run(sql, replacements = {}) {
     type: QueryTypes.SELECT,
   });
 }
+
+const byUser = (rows) => Object.fromEntries(rows.map((r) => [r.user_id, r.total]));
 
 async function naflScores(groupId) {
   const rows = await run(
@@ -58,14 +57,13 @@ async function naflScores(groupId) {
       extraBonus: DUHA_QIYAM_BONUS,
     }
   );
-
-  return Object.fromEntries(rows.map((r) => [r.user_id, r.total]));
+  return byUser(rows);
 }
 
 async function jamaaBonuses(groupId) {
   const rows = await run(
     `
-    SELECT d.user_id, COUNT(*)::int AS days
+    SELECT d.user_id, (COUNT(*) * :bonus)::int AS total
     FROM (
       SELECT p.user_id, p.date
       FROM prayer_logs p
@@ -80,43 +78,37 @@ async function jamaaBonuses(groupId) {
     ) d
     GROUP BY d.user_id
     `,
-    { groupId }
+    { groupId, bonus: ALL_JAMAA_BONUS }
   );
-
-  return Object.fromEntries(rows.map((r) => [r.user_id, r.days * ALL_JAMAA_BONUS]));
+  return byUser(rows);
 }
 
-async function quranBonuses(groupId) {
+// مجموع نقط آخر ٧ أيام من جدول، حسب expression
+async function weekly(groupId, table, expression, replacements = {}) {
   const rows = await run(
     `
-    SELECT q.user_id, COUNT(*)::int AS days
-    FROM quran_logs q
-    JOIN memberships m ON m.user_id = q.user_id AND m.group_id = q.group_id
-    WHERE q.group_id = :groupId
-      AND q.done
-      AND q.date BETWEEN CAST(:date AS date) - 6 AND CAST(:date AS date)
-    GROUP BY q.user_id
+    SELECT t.user_id, SUM(${expression})::int AS total
+    FROM ${table} t
+    JOIN memberships m ON m.user_id = t.user_id AND m.group_id = t.group_id
+    WHERE t.group_id = :groupId
+      AND t.date BETWEEN CAST(:date AS date) - 6 AND CAST(:date AS date)
+    GROUP BY t.user_id
     `,
-    { groupId }
+    { groupId, ...replacements }
   );
-
-  return Object.fromEntries(rows.map((r) => [r.user_id, r.days * QURAN_BONUS]));
+  return byUser(rows);
 }
 
-async function adhkarBonuses(groupId) {
-  const rows = await run(
-    `
-    SELECT a.user_id, SUM(a.morning::int + a.evening::int)::int AS times
-    FROM adhkar_logs a
-    JOIN memberships m ON m.user_id = a.user_id AND m.group_id = a.group_id
-    WHERE a.group_id = :groupId
-      AND a.date BETWEEN CAST(:date AS date) - 6 AND CAST(:date AS date)
-    GROUP BY a.user_id
-    `,
-    { groupId }
-  );
-
-  return Object.fromEntries(rows.map((r) => [r.user_id, r.times * ADHKAR_BONUS]));
+async function extraScores(groupId) {
+  const [nafl, bonus, quran, adhkar, fasting, sadaqa] = await Promise.all([
+    naflScores(groupId),
+    jamaaBonuses(groupId),
+    weekly(groupId, 'quran_logs', 't.done::int * :points', { points: QURAN_BONUS }),
+    weekly(groupId, 'adhkar_logs', '(t.morning::int + t.evening::int) * :points', { points: ADHKAR_BONUS }),
+    weekly(groupId, 'challenge_logs', 't.fasting_points'),
+    weekly(groupId, 'challenge_logs', 't.sadaqa::int * :points', { points: SADAQA_POINTS }),
+  ]);
+  return { nafl, bonus, quran, adhkar, fasting, sadaqa };
 }
 
 export async function groupsRanking() {
@@ -135,21 +127,19 @@ export async function groupsRanking() {
     `
   );
 
-  const sum = (obj) => Object.values(obj).reduce((total, n) => total + n, 0);
-
   const results = await Promise.all(
     groups.map(async (g) => {
-      const nafl = sum(await naflScores(g.id));
-      const bonus = sum(await jamaaBonuses(g.id));
-      const quran = sum(await quranBonuses(g.id));
-      const adhkar = sum(await adhkarBonuses(g.id));
+      const extras = await extraScores(g.id);
+      const extra = Object.values(extras)
+        .flatMap((scores) => Object.values(scores))
+        .reduce((total, n) => total + n, 0);
 
       return {
         id: g.id,
         name: g.name,
         gender: g.gender,
         members: g.members,
-        score: Math.round((g.fard + nafl + bonus + quran + adhkar) / g.members),
+        score: Math.round((g.fard + extra) / g.members),
       };
     })
   );
@@ -176,28 +166,16 @@ export async function membersRanking(userId, groupId) {
     { groupId }
   );
 
-  const nafl = await naflScores(groupId);
-  const bonus = await jamaaBonuses(groupId);
-  const quran = await quranBonuses(groupId);
-  const adhkar = await adhkarBonuses(groupId);
+  const extras = await extraScores(groupId);
 
   return fard
     .map((r) => {
-      const naflPoints = nafl[r.id] ?? 0;
-      const bonusPoints = bonus[r.id] ?? 0;
-      const quranPoints = quran[r.id] ?? 0;
-      const adhkarPoints = adhkar[r.id] ?? 0;
+      const points = Object.fromEntries(
+        Object.entries(extras).map(([key, scores]) => [key, scores[r.id] ?? 0])
+      );
+      const extra = Object.values(points).reduce((total, n) => total + n, 0);
 
-      return {
-        id: r.id,
-        name: r.name,
-        fard: r.score,
-        nafl: naflPoints,
-        bonus: bonusPoints,
-        quran: quranPoints,
-        adhkar: adhkarPoints,
-        score: r.score + naflPoints + bonusPoints + quranPoints + adhkarPoints,
-      };
+      return { id: r.id, name: r.name, fard: r.score, ...points, score: r.score + extra };
     })
     .sort((a, b) => b.score - a.score);
 }

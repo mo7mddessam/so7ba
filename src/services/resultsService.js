@@ -9,6 +9,7 @@ import {
 } from '../constants/nawafil.js';
 import { QURAN_BONUS } from '../constants/quran.js';
 import { ADHKAR_BONUS } from '../constants/adhkar.js';
+import { SADAQA_POINTS } from '../constants/challenges.js';
 
 async function getMembership(userId, groupId) {
   const m = await Membership.findOne({ where: { user_id: userId, group_id: groupId } });
@@ -61,6 +62,10 @@ export async function monthlyResults(userId, groupId, month) {
           FROM adhkar_logs a
           WHERE a.user_id = u.id AND a.group_id = :groupId
             AND a.date BETWEEN :start AND :end)
+      + (SELECT COALESCE(SUM(c.fasting_points + c.sadaqa::int * :sadaqaPoints), 0)
+          FROM challenge_logs c
+          WHERE c.user_id = u.id AND c.group_id = :groupId
+            AND c.date BETWEEN :start AND :end)
     )::int AS score
     FROM memberships ms
     JOIN users u ON u.id = ms.user_id
@@ -75,6 +80,7 @@ export async function monthlyResults(userId, groupId, month) {
         rawatibBonus: RAWATIB_BONUS, extraBonus: DUHA_QIYAM_BONUS,
         quranBonus: QURAN_BONUS,
         adhkarBonus: ADHKAR_BONUS,
+        sadaqaPoints: SADAQA_POINTS,
       },
       type: QueryTypes.SELECT,
     }

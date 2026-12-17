@@ -31,6 +31,8 @@ import * as quran from '../controllers/quranController.js';
 import { quranSchema } from '../validators/quranSchemas.js';
 import * as adhkar from '../controllers/adhkarController.js';
 import { adhkarSchema } from '../validators/adhkarSchemas.js';
+import * as challenge from '../controllers/challengeController.js';
+import { challengeSchema } from '../validators/challengeSchemas.js';
 
 const router = Router();
 
@@ -92,4 +94,7 @@ router.put('/:groupId/quran', validateParams(groupParamsSchema), validate(quranS
 
 router.get('/:groupId/adhkar', validateParams(groupParamsSchema), adhkar.today);
 router.put('/:groupId/adhkar', validateParams(groupParamsSchema), validate(adhkarSchema), adhkar.set);
+
+router.get('/:groupId/challenges', validateParams(groupParamsSchema), challenge.today);
+router.put('/:groupId/challenges', validateParams(groupParamsSchema), validate(challengeSchema), challenge.save);
 export default router;
