@@ -25,6 +25,8 @@ import { results, prize } from '../controllers/resultsController.js';
 import * as dua from '../controllers/duaController.js';
 import { duaSchema, duaParamsSchema } from '../validators/duaSchemas.js';
 import { cheerController } from '../controllers/encouragementController.js';
+import * as buddy from '../controllers/buddyController.js';
+import { buddyParamsSchema } from '../validators/buddySchemas.js';
 
 const router = Router();
 
@@ -75,4 +77,9 @@ router.delete('/:groupId/duas/:duaId', validateParams(duaParamsSchema), dua.remo
 
 router.post('/:groupId/members/:userId/encourage', validateParams(groupParamsSchema), cheerController.send);
 router.get('/:groupId/encouragements', cheerController.mine);
+
+router.get('/:groupId/buddy', buddy.get);
+router.post('/:groupId/buddy/:userId', validateParams(buddyParamsSchema), buddy.request);
+router.post('/:groupId/buddy/:userId/accept', validateParams(buddyParamsSchema), buddy.accept);
+router.delete('/:groupId/buddy/:userId', validateParams(buddyParamsSchema), buddy.remove);
 export default router;
