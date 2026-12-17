@@ -24,6 +24,8 @@ import { vacationSchema, vacationSettingsSchema } from '../validators/vacationSc
 import { results, prize } from '../controllers/resultsController.js';
 import * as dua from '../controllers/duaController.js';
 import { duaSchema, duaParamsSchema } from '../validators/duaSchemas.js';
+import { cheerController } from '../controllers/encouragementController.js';
+
 const router = Router();
 
 router.use(authenticate);
@@ -70,4 +72,7 @@ router.get('/:groupId/duas', dua.list);
 router.post('/:groupId/duas', validate(duaSchema), dua.add);
 router.post('/:groupId/duas/:duaId/amen', validateParams(duaParamsSchema), dua.amen);
 router.delete('/:groupId/duas/:duaId', validateParams(duaParamsSchema), dua.remove);
+
+router.post('/:groupId/members/:userId/encourage', validateParams(groupParamsSchema), cheerController.send);
+router.get('/:groupId/encouragements', cheerController.mine);
 export default router;
