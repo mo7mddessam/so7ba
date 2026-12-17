@@ -1,16 +1,29 @@
 import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import { globalLimiter } from './middlewares/rateLimiters.js';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import groupRoutes from './routes/groupRoutes.js';
 import prayerRoutes from './routes/prayerRoutes.js';
 import leaderboardRoutes from './routes/leaderboardRoutes.js';
-import { errorHandler } from './middlewares/errorMiddleware.js';
 import naflRoutes from './routes/naflRoutes.js';
 import treeRoutes from './routes/treeRoutes.js';
 import streakRoutes from './routes/streakRoutes.js';
+import { errorHandler } from './middlewares/errorMiddleware.js';
 
 const app = express();
-app.use(express.json());
+
+if (process.env.VERCEL) app.set('trust proxy', 1);
+
+const origins = (process.env.CLIENT_URL ?? 'http://localhost:5173')
+  .split(',')
+  .map((url) => url.trim());
+
+app.use(helmet());
+app.use(cors({ origin: origins }));
+app.use(globalLimiter);
+app.use(express.json({ limit: '10kb' }));
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
