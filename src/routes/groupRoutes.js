@@ -18,6 +18,7 @@ import {
   penaltySettings, preview,
 } from '../controllers/groupController.js';
 import { list, paid, excuse, review } from '../controllers/penaltyController.js';
+import { garden } from '../controllers/treeController.js';
 
 const router = Router();
 
@@ -52,4 +53,5 @@ router.post('/:groupId/penalties/:penaltyId/done', validateParams(groupParamsSch
 router.post('/:groupId/penalties/:penaltyId/excuse', validateParams(groupParamsSchema), validate(excuseSchema), excuse);
 router.post('/:groupId/penalties/:penaltyId/review', validateParams(groupParamsSchema), validate(reviewSchema), review);
 
+router.get('/:groupId/garden', garden);
 export default router;

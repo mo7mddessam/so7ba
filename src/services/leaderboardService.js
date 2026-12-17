@@ -11,7 +11,7 @@ import {
   DUHA_QIYAM_BONUS,
 } from '../constants/nawafil.js';
 
-const POINTS = `CASE
+export const POINTS = `CASE
   WHEN p.status IN ('jamaa', 'excused') THEN 10
   WHEN p.status = 'alone' THEN CASE WHEN u.gender = 'female' THEN 10 ELSE 7 END
   WHEN p.status = 'qadaa' THEN 3
