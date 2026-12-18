@@ -4,6 +4,7 @@ import { Group, Membership, User, PrayerLog } from '../models/index.js';
 import Buddy from '../models/buddy.js';
 import { httpError } from '../utils/httpError.js';
 import { getPrayerTime } from './prayerTimes.js';
+import { notify } from './notificationService.js';
 
 const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
@@ -58,7 +59,7 @@ function locked(userId, otherId, groupId, fn) {
 export async function request(userId, groupId, otherId) {
   if (userId === otherId) throw httpError(400, 'You cannot be your own buddy');
 
-  return locked(userId, otherId, groupId, async (t) => {
+  const result = await locked(userId, otherId, groupId, async (t) => {
     const exists = await Buddy.findOne({
       where: { group_id: groupId, ...between(userId, otherId) },
       transaction: t,
@@ -71,10 +72,13 @@ export async function request(userId, groupId, otherId) {
     );
     return { message: 'Request sent' };
   });
+
+  await notify(otherId, 'buddy_request', { group_id: groupId, from: userId });
+  return result;
 }
 
 export async function accept(userId, groupId, otherId) {
-  return locked(userId, otherId, groupId, async (t) => {
+  const result = await locked(userId, otherId, groupId, async (t) => {
     const [count] = await Buddy.update(
       { status: 'accepted' },
       {
@@ -85,6 +89,9 @@ export async function accept(userId, groupId, otherId) {
     if (!count) throw httpError(404, 'Request not found');
     return { message: 'Accepted' };
   });
+
+  await notify(otherId, 'buddy_accepted', { group_id: groupId, by: userId });
+  return result;
 }
 
 export async function remove(userId, groupId, otherId) {
