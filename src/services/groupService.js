@@ -18,8 +18,6 @@ async function getMembership(userId, groupId) {
 }
 
 export async function createGroup(userId, { name, description }) {
-  const user = await User.findByPk(userId);
-
   return sequelize.transaction(async (t) => {
     const group = await Group.create(
       {
@@ -27,7 +25,7 @@ export async function createGroup(userId, { name, description }) {
         description,
         invite_code: generateInviteCode(),
         owner_id: userId,
-        gender: user.gender,
+        gender: null,
       },
       { transaction: t }
     );
@@ -92,11 +90,6 @@ export async function updateGroup(userId, groupId, { name, description }) {
 export async function joinGroup(userId, { invite_code }) {
   const group = await Group.findOne({ where: { invite_code } });
   if (!group) throw httpError(404, 'Invalid invite code');
-
-  const user = await User.findByPk(userId);
-  if (group.gender && user.gender !== group.gender) {
-    throw httpError(403, 'This group is not available to you');
-  }
 
   const member = await Membership.findOne({
     where: { user_id: userId, group_id: group.id },
