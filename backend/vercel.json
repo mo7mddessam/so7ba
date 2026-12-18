@@ -1,5 +1,0 @@
-{
-  "rewrites": [{ "source": "/(.*)", "destination": "/api" }],
-  "functions": { "api/index.js": { "maxDuration": 30 } },
-  "crons": [{ "path": "/cron/penalties", "schedule": "0 21 * * *" }]
-}

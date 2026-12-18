@@ -51,7 +51,7 @@ export default function Register() {
         <Field label="كلمة السر" error={errors.password} hint="8 حروف على الأقل">
           <PasswordInput value={form.password} onChange={set('password')} invalid={errors.password} autoComplete="new-password" />
         </Field>
-        <Field label="النوع" error={errors.gender} hint="مينفعش يتغير بعد التسجيل، وبيحدد الجروبات المتاحة ونظام النقاط">
+        <Field label="النوع" error={errors.gender} hint="مينفعش يتغير بعد التسجيل">
           <div className="seg">
             <button type="button" className={form.gender === 'male' ? 'on' : ''} onClick={() => set('gender')('male')}>ذكر</button>
             <button type="button" className={form.gender === 'female' ? 'on' : ''} onClick={() => set('gender')('female')}>أنثى</button>
