@@ -5,7 +5,10 @@
   "main": "src/server.js",
   "scripts": {
     "dev": "node --watch src/server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node src/server.js",
+    "migrate": "node src/migrate.js",
+    "vercel-build": "node src/migrate.js"
   },
   "keywords": [],
   "author": "",
@@ -34,5 +37,8 @@
     "@types/node": "^26.6.12",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

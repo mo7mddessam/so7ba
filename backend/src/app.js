@@ -12,6 +12,7 @@ import treeRoutes from './routes/treeRoutes.js';
 import streakRoutes from './routes/streakRoutes.js';
 import { errorHandler } from './middlewares/errorMiddleware.js';
 import notificationRoutes from './routes/notificationRoutes.js';
+import { calculatePenalties } from './services/penaltyJob.js';
 
 const app = express();
 
@@ -28,6 +29,20 @@ app.use(express.json({ limit: '10kb' }));
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
+});
+
+// Replaces the setInterval job on Vercel. Vercel Cron sends `Authorization: Bearer $CRON_SECRET`.
+app.get('/cron/penalties', async (req, res, next) => {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
+    return res.status(401).json({ message: 'Unauthorized' });
+  }
+  try {
+    await calculatePenalties();
+    res.json({ status: 'done' });
+  } catch (err) {
+    next(err);
+  }
 });
 
 app.use('/auth', authRoutes);
