@@ -1,5 +1,6 @@
 import { Group, Membership, User, Penalty } from '../models/index.js';
 import { httpError } from '../utils/httpError.js';
+import { notify } from './notificationService.js';
 
 async function getMembership(userId, groupId) {
   const membership = await Membership.findOne({
@@ -69,5 +70,11 @@ export async function reviewExcuse(userId, groupId, penaltyId, accept) {
   }
 
   await penalty.update({ status: accept ? 'cancelled' : 'pending' });
+
+  await notify(penalty.user_id, accept ? 'excuse_accepted' : 'excuse_rejected', {
+    group_id: groupId,
+    penalty_id: penalty.id,
+  });
+
   return { message: accept ? 'Excuse accepted' : 'Excuse rejected' };
 }

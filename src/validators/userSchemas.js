@@ -57,3 +57,8 @@ export const reviewSchema = z.object({ accept: z.boolean() });
 export const previewSchema = z.object({
   invite_code: z.string().trim().min(1).max(12),
 });
+export const verifyEmailSchema = z.object({
+  email: z.string().email(),
+  code: z.string().regex(/^\d{6}$/),
+});
+export const resendCodeSchema = z.object({ email: z.string().email() });

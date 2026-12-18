@@ -1,5 +1,6 @@
 import { Membership, User, Dua, DuaAmen } from '../models/index.js';
 import { httpError } from '../utils/httpError.js';
+import { notify } from './notificationService.js';
 
 async function getMembership(userId, groupId) {
   const m = await Membership.findOne({ where: { user_id: userId, group_id: groupId } });
@@ -38,8 +39,16 @@ export async function listDuas(userId, groupId) {
 
 export async function sayAmen(userId, groupId, duaId) {
   await getMembership(userId, groupId);
-  await getDua(groupId, duaId);
-  await DuaAmen.findOrCreate({ where: { dua_id: duaId, user_id: userId } });
+  const dua = await getDua(groupId, duaId);
+
+  const [, created] = await DuaAmen.findOrCreate({
+    where: { dua_id: duaId, user_id: userId },
+  });
+
+  if (created && dua.user_id !== userId) {
+    await notify(dua.user_id, 'dua_amen', { group_id: groupId, dua_id: duaId });
+  }
+
   return { message: 'آمين' };
 }
 

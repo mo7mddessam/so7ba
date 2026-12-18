@@ -34,14 +34,18 @@ export async function googleLogin(idToken) {
       if (!email.endsWith('@gmail.com') && !p.hd) {
         throw httpError(409, 'Login with your password');
       }
-
-      await user.update({ google_id: p.sub, password_hash: await randomHash() });
+      await user.update({
+        google_id: p.sub,
+        password_hash: await randomHash(),
+        email_verified_at: user.email_verified_at ?? new Date(),
+      });
     } else {
       user = await User.create({
         email,
         google_id: p.sub,
         display_name: (p.name || email.split('@')[0]).slice(0, 50),
         password_hash: await randomHash(),
+        email_verified_at: new Date(),
       });
     }
   }

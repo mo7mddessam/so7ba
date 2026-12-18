@@ -1,11 +1,16 @@
 import { Router } from 'express';
-import { register, login } from '../controllers/userController.js';
+import { register, login,verify,resend } from '../controllers/userController.js';
 import * as password from '../controllers/passwordController.js';
 import { validate } from '../middlewares/validate.js';
 import {
   loginLimiter, registerLimiter, forgotLimiter, resetLimiter,
 } from '../middlewares/rateLimiters.js';
-import { registerSchema, loginSchema } from '../validators/userSchemas.js';
+import {
+  registerSchema,
+  loginSchema,
+  verifyEmailSchema,
+  resendCodeSchema,
+} from '../validators/userSchemas.js';
 import { forgotSchema, resetSchema } from '../validators/passwordSchemas.js';
 import { googleLogin } from '../services/googleService.js';
 
@@ -22,4 +27,6 @@ router.post('/google', loginLimiter, async (req, res, next) => {
     next(err);
   }
 });
+router.post('/verify-email', loginLimiter, validate(verifyEmailSchema), verify);
+router.post('/resend-code', loginLimiter, validate(resendCodeSchema), resend);
 export default router;

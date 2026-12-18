@@ -2,6 +2,7 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import User from '../models/user.js';
 import { httpError } from '../utils/httpError.js';
+import { sendVerificationCode } from './emailVerifyService.js';
 
 function publicUser(user) {
   return {
@@ -18,7 +19,7 @@ export async function registerUser({ display_name, email, password, gender }) {
 
   const password_hash = await bcrypt.hash(password, 12);
   const user = await User.create({ display_name, email, password_hash, gender });
-
+  await sendVerificationCode(user);
   return publicUser(user);
 }
 
@@ -28,7 +29,7 @@ export async function loginUser({ email, password }) {
   if (!user || !(await bcrypt.compare(password, user.password_hash))) {
     throw httpError(401, 'Invalid email or password');
   }
-
+  if (!user.email_verified_at) throw httpError(403, 'Email not verified');
   const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
     expiresIn: '1d',
   });

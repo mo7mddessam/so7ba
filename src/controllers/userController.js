@@ -1,3 +1,5 @@
+
+
 import {
   registerUser,
   loginUser,
@@ -5,6 +7,13 @@ import {
   updateUser,
   deleteUser,
 } from '../services/userservice.js';
+
+import {
+  verifyEmail,
+  resendCode,
+} from '../services/emailVerifyService.js';
+
+
 
 export async function register(req, res, next) {
   try {
@@ -55,6 +64,21 @@ export async function deleteMe(req, res, next) {
   try {
     const result = await deleteUser(req.user.id, req.body.password);
     res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+export async function verify(req, res, next) {
+  try {
+    res.json(await verifyEmail(req.body.email, req.body.code));
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function resend(req, res, next) {
+  try {
+    res.json(await resendCode(req.body.email));
   } catch (err) {
     next(err);
   }

@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import sequelize from '../config/db.js';
 import { Group, Membership, User, JoinRequest } from '../models/index.js';
 import { httpError } from '../utils/httpError.js';
+import { notify } from './notificationService.js';
 
 function generateInviteCode() {
   return crypto.randomBytes(5).toString('hex').toUpperCase();
@@ -17,6 +18,7 @@ async function getMembership(userId, groupId) {
 
 export async function createGroup(userId, { name, description }) {
   const user = await User.findByPk(userId);
+
   return sequelize.transaction(async (t) => {
     const group = await Group.create(
       {
@@ -183,7 +185,7 @@ async function getPendingRequest(userId, groupId, requestId) {
 export async function approveRequest(userId, groupId, requestId) {
   const request = await getPendingRequest(userId, groupId, requestId);
 
-  return sequelize.transaction(async (t) => {
+  const result = await sequelize.transaction(async (t) => {
     request.status = 'approved';
     await request.save({ transaction: t });
 
@@ -194,12 +196,17 @@ export async function approveRequest(userId, groupId, requestId) {
 
     return { message: 'Request approved' };
   });
+
+  await notify(request.user_id, 'join_approved', { group_id: groupId });
+  return result;
 }
 
 export async function rejectRequest(userId, groupId, requestId) {
   const request = await getPendingRequest(userId, groupId, requestId);
   request.status = 'rejected';
   await request.save();
+
+  await notify(request.user_id, 'join_rejected', { group_id: groupId });
   return { message: 'Request rejected' };
 }
 

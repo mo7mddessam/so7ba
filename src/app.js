@@ -11,6 +11,7 @@ import naflRoutes from './routes/naflRoutes.js';
 import treeRoutes from './routes/treeRoutes.js';
 import streakRoutes from './routes/streakRoutes.js';
 import { errorHandler } from './middlewares/errorMiddleware.js';
+import notificationRoutes from './routes/notificationRoutes.js';
 
 const app = express();
 
@@ -38,5 +39,5 @@ app.use('/nawafil', naflRoutes);
 app.use('/trees', treeRoutes);
 app.use('/streak', streakRoutes);
 app.use(errorHandler);
-
+app.use('/notifications', notificationRoutes);
 export default app;

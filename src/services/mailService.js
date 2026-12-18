@@ -1,12 +1,26 @@
+
 import nodemailer from 'nodemailer';
 
-export async function sendResetCode(to, code) {
-  const transporter = nodemailer.createTransport({
+const transporter = () =>
+  nodemailer.createTransport({
     service: 'gmail',
-    auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS },
+    auth: {
+      user: process.env.MAIL_USER,
+      pass: process.env.MAIL_PASS,
+    },
   });
 
-  await transporter.sendMail({
+export async function sendMail({ to, subject, text }) {
+  await transporter().sendMail({
+    from: `"صحبة" <${process.env.MAIL_USER}>`,
+    to,
+    subject,
+    text,
+  });
+}
+
+export async function sendResetCode(to, code) {
+  await transporter().sendMail({
     from: `"صحبة" <${process.env.MAIL_USER}>`,
     to,
     subject: 'كود تغيير الباسورد',
