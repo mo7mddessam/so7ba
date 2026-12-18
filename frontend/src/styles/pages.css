@@ -91,14 +91,67 @@
 /* ===== Group prayers tab ===== */
 .prayer-summary { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; }
 .ps-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.member-prayers { display: flex; flex-direction: column; }
-.mp-head, .mp-row { display: grid; grid-template-columns: minmax(110px, 1.8fr) repeat(5, 1fr); align-items: center; gap: 4px; padding: 8px 0; border-bottom: 1px solid var(--border); text-align: center; }
-.mp-head { padding-top: 0; }
+
+.member-prayers {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-gutter: stable;
+  padding-bottom: 4px;
+}
+
+.mp-head,
+.mp-row {
+  display: grid;
+  grid-template-columns: minmax(175px, 2.2fr) repeat(5, minmax(56px, 1fr));
+  min-width: 475px;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+
+.mp-head {
+  padding-top: 0;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--card);
+}
+
 .mp-row:last-child { border-bottom: 0; }
-.mp-row > span:first-child { text-align: start; }
+
+.mp-head > :first-child,
+.mp-row > :first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 2;
+  background: var(--card);
+  text-align: start;
+  padding-inline-end: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  unicode-bidi: plaintext;
+  box-shadow: 6px 0 12px -8px rgba(0, 0, 0, 0.35);
+}
+
+.mp-head > :first-child { z-index: 4; }
+
 .mp-dot { width: 26px; height: 26px; margin: 0 auto; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; color: #fff; }
 .mp-dot.on { background: var(--primary-2); animation: pop 0.4s var(--ease); }
-@media (max-width: 420px) { .mp-head, .mp-row { grid-template-columns: minmax(80px, 1.5fr) repeat(5, 1fr); } .mp-head span { font-size: 0.7rem; } }
+
+@media (max-width: 420px) {
+  .mp-head,
+  .mp-row {
+    grid-template-columns: minmax(150px, 2fr) repeat(5, minmax(52px, 1fr));
+    min-width: 430px;
+  }
+  .mp-head span { font-size: 0.72rem; }
+}
 
 /* ===== Podium & ranking ===== */
 .podium { max-width: 520px; margin-inline: auto; width: 100%; display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 8px; padding-top: 18px; }
@@ -144,26 +197,3 @@
 .ach-icon { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--card); }
 .ach.on .ach-icon { background: var(--gold); color: #3a2f08; }
 @media (max-width: 420px) { .profile-head { flex-direction: column; text-align: center; } .profile-head .row { justify-content: center; } }
-
-.members-prayer-grid,
-.prayer-matrix {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.members-prayer-table,
-.prayer-table {
-  min-width: 520px;
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.member-name-cell {
-  min-width: 135px;
-  max-width: 210px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: start;
-  unicode-bidi: plaintext;
-}
