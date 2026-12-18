@@ -1,5 +1,7 @@
 import { rateLimit } from 'express-rate-limit';
 
+const isProd = process.env.NODE_ENV === 'production';
+
 const make = (minutes, limit, options = {}) =>
   rateLimit({
     windowMs: minutes * 60 * 1000,
@@ -10,8 +12,8 @@ const make = (minutes, limit, options = {}) =>
     ...options,
   });
 
-export const globalLimiter = make(15, 300);
-export const loginLimiter = make(15, 5, { skipSuccessfulRequests: true });
-export const registerLimiter = make(60, 10);
-export const forgotLimiter = make(15, 3);
-export const resetLimiter = make(15, 10, { skipSuccessfulRequests: true });
+export const globalLimiter = make(15, 1500, { skip: () => !isProd });
+export const loginLimiter = make(15, isProd ? 10 : 200, { skipSuccessfulRequests: true });
+export const registerLimiter = make(60, isProd ? 10 : 200);
+export const forgotLimiter = make(15, isProd ? 3 : 100);
+export const resetLimiter = make(15, isProd ? 10 : 100, { skipSuccessfulRequests: true });

@@ -178,7 +178,11 @@ export async function membersRanking(userId, groupId) {
       );
       const extra = Object.values(points).reduce((total, n) => total + n, 0);
 
-      return { id: r.id, name: r.name, fard: r.score, ...points, score: r.score + extra };
+      const score = r.score + extra;
+      // Privacy: the per-category breakdown (which reveals prayer types and
+      // fasting kind) is only returned for the requesting user.
+      if (r.id !== userId) return { id: r.id, name: r.name, score };
+      return { id: r.id, name: r.name, fard: r.score, ...points, score };
     })
     .sort((a, b) => b.score - a.score);
 }

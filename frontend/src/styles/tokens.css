@@ -1,0 +1,94 @@
+/* ===== Design tokens — Light (Warm Islamic) / Dark (Midnight Emerald) ===== */
+:root,
+:root[data-theme='light'] {
+  --bg: #f8f7f1;
+  --card: #ffffff;
+  --surface-2: #ede8d9;
+  --primary: #1b5e3b;
+  --primary-2: #2e7d5a;
+  --primary-soft: #d8e8d9;
+  --gold: #d4af37;
+  --gold-soft: #f6ecc4;
+  --text: #1f2937;
+  --text-2: #6b7280;
+  --border: #e5e7eb;
+
+  --on-primary: #ffffff;
+  --accent-text: #1b5e3b;
+  --logo: #1b5e3b;
+  --danger: #b4443a;
+  --danger-soft: #f8e1de;
+  --warn-soft: #fbf1d0;
+  --nav-bg: #ede8d9;
+  --nav-active-bg: rgba(27, 94, 59, 0.1);
+  --hero-from: #1b5e3b;
+  --hero-to: #2e7d5a;
+  --hero-ring-bg: rgba(255, 255, 255, 0.18);
+  --hero-ring: #d8e8d9;
+  --hero-text: #ffffff;
+  --scene-bg: linear-gradient(180deg, #e6efe4 0%, #f1f1e4 100%);
+  --glass: rgba(255, 255, 255, 0.7);
+  --shadow-sm: 0 1px 2px rgba(31, 41, 55, 0.06), 0 2px 8px rgba(31, 41, 55, 0.05);
+  --shadow: 0 6px 24px rgba(27, 94, 59, 0.1);
+  --shadow-lg: 0 18px 48px rgba(27, 60, 40, 0.18);
+  --overlay: rgba(15, 23, 42, 0.45);
+  --skeleton-a: #eeeadd;
+  --skeleton-b: #f8f5ea;
+  color-scheme: light;
+}
+
+/* Dark — Midnight Emerald (أعمق وأهدى، حدود ناعمة وتوهج أخضر خفيف) */
+:root[data-theme='dark'] {
+  --bg: #0a1220;
+  --card: #111c30;
+  --surface-2: #1b2a44;
+  --primary: #2e8a62;
+  --primary-2: #3fa675;
+  --primary-soft: #17543b;
+  --gold: #e0bb4a;
+  --gold-soft: rgba(224, 187, 74, 0.15);
+  --text: #eef3fb;
+  --text-2: #9fb0c9;
+  --border: #243452;
+
+  --on-primary: #ffffff;
+  --accent-text: #74dba8;
+  --logo: #d4efdc;
+  --danger: #f29a91;
+  --danger-soft: rgba(242, 154, 145, 0.14);
+  --warn-soft: rgba(224, 187, 74, 0.14);
+  --nav-bg: #111c30;
+  --nav-active-bg: rgba(116, 219, 168, 0.13);
+  --hero-from: #17543b;
+  --hero-to: #0f3a2a;
+  --hero-ring-bg: rgba(255, 255, 255, 0.12);
+  --hero-ring: #9fe6c3;
+  --hero-text: #f4f8fc;
+  --scene-bg: linear-gradient(180deg, #13243a 0%, #16283f 100%);
+  --glass: rgba(17, 28, 48, 0.72);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 10px rgba(0, 0, 0, 0.22);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+  --shadow-lg: 0 22px 60px rgba(0, 0, 0, 0.55);
+  --overlay: rgba(2, 6, 18, 0.7);
+  --skeleton-a: #172640;
+  --skeleton-b: #223555;
+  color-scheme: dark;
+}
+
+:root {
+  --radius-sm: 10px;
+  --radius: 18px;
+  --radius-lg: 26px;
+  --radius-pill: 999px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --font: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  --nav-h: 74px;
+  --header-h: 64px;
+  --sidebar-w: 264px;
+  --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+}

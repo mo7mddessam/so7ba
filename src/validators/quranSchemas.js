@@ -1,3 +1,3 @@
 import { z } from 'zod';
 
-export const quranSchema = z.object({ pages: z.number().int().min(0).max(604) });
+export const quranSchema = z.object({ done: z.boolean() }).strict();

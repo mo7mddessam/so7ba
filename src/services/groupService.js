@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import sequelize from '../config/db.js';
-import { Group, Membership, User, JoinRequest } from '../models/index.js';
+import { Op } from 'sequelize';
+import { Group, Membership, User, JoinRequest, Vacation } from '../models/index.js';
 import { httpError } from '../utils/httpError.js';
 import { notify } from './notificationService.js';
 
@@ -128,12 +129,55 @@ export async function listMyGroups(userId) {
     include: [{ model: Group }],
   });
 
+  const counts = await Membership.findAll({
+    where: { group_id: memberships.map((m) => m.group_id) },
+    attributes: ['group_id', [sequelize.fn('COUNT', sequelize.col('user_id')), 'n']],
+    group: ['group_id'],
+    raw: true,
+  });
+  const countOf = Object.fromEntries(counts.map((c) => [c.group_id, Number(c.n)]));
+
   return memberships.map((m) => ({
     id: m.Group.id,
     name: m.Group.name,
     description: m.Group.description,
     role: m.role,
+    member_count: countOf[m.Group.id] ?? 1,
+    image_url: m.Group.image_key ?? null,
   }));
+}
+
+export async function groupDetails(userId, groupId) {
+  const me = await getMembership(userId, groupId);
+  const group = await Group.findByPk(groupId);
+  const member_count = await Membership.count({ where: { group_id: groupId } });
+  const isAdmin = me.role !== 'member';
+
+  const vacation = await Vacation.findOne({
+    where: { user_id: userId, group_id: groupId, end_date: { [Op.gte]: new Date().toISOString().slice(0, 10) } },
+  });
+
+  return {
+    id: group.id,
+    name: group.name,
+    description: group.description,
+    role: me.role,
+    member_count,
+    image_url: group.image_key ?? null,
+    monthly_prize: group.monthly_prize ?? null,
+    max_vacation_days: group.max_vacation_days,
+    penalties_public: group.penalties_public,
+    my_vacation: vacation
+      ? { start_date: vacation.start_date, end_date: vacation.end_date }
+      : null,
+    ...(isAdmin && {
+      invite_code: group.invite_code,
+      penalty_amount: group.penalty_amount,
+      penalty_time: group.penalty_time,
+      penalize_alone: group.penalize_alone,
+      penalize_unlogged: group.penalize_unlogged,
+    }),
+  };
 }
 
 export async function listMembers(userId, groupId) {

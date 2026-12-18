@@ -9,6 +9,6 @@ const handle = (fn) => async (req, res, next) => {
 };
 
 export const set = handle((req) =>
-  service.setPages(req.user.id, req.params.groupId, req.body.done));
+  service.setDone(req.user.id, req.params.groupId, req.body.done));
 export const today = handle((req) =>
   service.groupToday(req.user.id, req.params.groupId));

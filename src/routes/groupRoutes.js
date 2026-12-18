@@ -15,7 +15,7 @@ import {
   create, join, remove, kick, update,
   listMine, members, requests, approve, reject,
   changeRole, leave, transfer,
-  penaltySettings, preview,
+  penaltySettings, preview, details,
 } from '../controllers/groupController.js';
 import { list, paid, excuse, review } from '../controllers/penaltyController.js';
 import { garden } from '../controllers/treeController.js';
@@ -27,6 +27,8 @@ import { duaSchema, duaParamsSchema } from '../validators/duaSchemas.js';
 import { cheerController } from '../controllers/encouragementController.js';
 import * as buddy from '../controllers/buddyController.js';
 import { buddyParamsSchema } from '../validators/buddySchemas.js';
+import * as message from '../controllers/messageController.js';
+import { messageSchema } from '../validators/messageSchemas.js';
 import * as quran from '../controllers/quranController.js';
 import { quranSchema } from '../validators/quranSchemas.js';
 import * as adhkar from '../controllers/adhkarController.js';
@@ -47,6 +49,7 @@ router.get('/preview', preview);
 
 router.use('/:groupId', validateParams(groupParamsSchema));
 
+router.get('/:groupId', details);
 router.patch('/:groupId', validate(updateGroupSchema), update);
 router.delete('/:groupId', remove);
 
@@ -90,6 +93,10 @@ router.get('/:groupId/buddy', buddy.get);
 router.post('/:groupId/buddy/:userId', validateParams(buddyParamsSchema), buddy.request);
 router.post('/:groupId/buddy/:userId/accept', validateParams(buddyParamsSchema), buddy.accept);
 router.delete('/:groupId/buddy/:userId', validateParams(buddyParamsSchema), buddy.remove);
+
+router.get('/:groupId/messages', message.inbox);
+router.get('/:groupId/messages/:userId', validateParams(buddyParamsSchema), message.thread);
+router.post('/:groupId/messages/:userId', validateParams(buddyParamsSchema), validate(messageSchema), message.send);
 
 router.get('/:groupId/quran', validateParams(groupParamsSchema), quran.today);
 router.put('/:groupId/quran', validateParams(groupParamsSchema), validate(quranSchema), quran.set);

@@ -1,0 +1,146 @@
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.welcome h1 { font-size: 1.5rem; }
+.gold { color: var(--gold); }
+
+/* ===== Prayer hero ===== */
+.prayer-hero {
+  position: relative; overflow: hidden; border-radius: var(--radius-lg); padding: 22px 14px 16px;
+  background: linear-gradient(160deg, var(--hero-from), var(--hero-to)); color: var(--hero-text);
+  box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; gap: 14px;
+}
+.prayer-hero .scene { position: absolute; inset: 0; pointer-events: none; opacity: 0.1; display: flex; align-items: flex-end; justify-content: space-around; }
+.scene-mosque { color: #fff; width: 62%; height: auto; max-height: 260px; }
+.hero-ring { position: relative; z-index: 1; filter: drop-shadow(0 10px 24px rgba(0,0,0,0.25)); }
+.hero-inner { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 22px; }
+.hero-title { font-weight: 800; font-size: 1.15rem; }
+.hero-time { font-size: 2.7rem; font-weight: 800; line-height: 1.1; letter-spacing: 0.01em; }
+.hero-sub { font-size: 0.8rem; opacity: 0.85; max-width: 170px; }
+.hero-cta { z-index: 1; }
+.prayer-row { position: relative; z-index: 1; width: 100%; display: flex; justify-content: space-between; gap: 4px; padding: 6px 2px 0; }
+.prayer-row::before { content: ''; position: absolute; inset-inline: 9%; top: 34px; border-top: 2px dashed rgba(255,255,255,0.35); }
+.p-node { position: relative; flex: 1; background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; color: inherit; padding: 0; }
+.p-circle { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--card); color: var(--text-2); border: 2px solid transparent; transition: transform 0.2s var(--ease), background 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.18); }
+.p-node:active .p-circle { transform: scale(0.92); }
+.p-name { font-weight: 700; font-size: 0.85rem; }
+.p-time { font-size: 0.72rem; opacity: 0.8; }
+.p-node.done .p-circle { background: var(--hero-ring); color: var(--hero-from); animation: pop 0.45s var(--ease); }
+.p-node.now .p-circle { background: var(--gold); color: #3a2f08; animation: pulseRing 2s infinite; }
+.p-node.missed .p-circle { background: transparent; color: #fff; border-color: rgba(255,255,255,0.55); border-style: dashed; }
+.p-node.upcoming .p-circle { background: rgba(255,255,255,0.14); color: rgba(255,255,255,0.8); box-shadow: none; }
+.hero-banner { position: relative; z-index: 1; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,0.14); backdrop-filter: blur(6px); font-weight: 700; }
+.hero-banner .badge { margin-inline-start: auto; }
+@media (min-width: 720px) { .prayer-row { max-width: 560px; } .p-circle { width: 58px; height: 58px; } .prayer-row::before { top: 37px; } }
+
+/* ===== Quick links ===== */
+.quick-links { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.quick { display: flex; align-items: center; gap: 10px; padding: 14px; border-radius: 20px; color: #fff; background: linear-gradient(140deg, var(--primary), var(--primary-2)); box-shadow: var(--shadow-sm); transition: transform 0.2s var(--ease); }
+:root[data-theme='dark'] .quick { background: linear-gradient(140deg, #1b5e3b, #22694a); border: 1px solid rgba(255,255,255,0.08); }
+.quick:active { transform: scale(0.98); }
+.quick .icon:first-child { color: var(--gold); }
+.quick span { display: flex; flex-direction: column; flex: 1; line-height: 1.3; }
+.quick small { opacity: 0.85; font-size: 0.75rem; }
+@media (max-width: 420px) { .quick-links { grid-template-columns: 1fr; } }
+
+/* ===== Streak / tree ===== */
+.streak-card { display: flex; flex-direction: column; gap: 14px; }
+.flame { width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; background: var(--gold-soft); color: var(--gold); }
+.streak-n { font-size: 2rem; font-weight: 800; }
+.shield-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); color: var(--text-2); }
+.shield-row .icon.gold { color: var(--gold); }
+.tree-card { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 420px) { .tree-card { flex-direction: column; text-align: center; } .tree-card .row-between { justify-content: center; gap: 10px; } }
+.mini-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--surface-2); display: inline-block; }
+.mini-dot.on { background: var(--primary-2); }
+.mini-dot.lg { width: 18px; height: 18px; }
+
+/* ===== Challenges ===== */
+.summary-card { display: flex; align-items: center; gap: 16px; }
+.challenge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (max-width: 560px) { .challenge-grid { grid-template-columns: 1fr; } }
+.challenge { background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow-sm); transition: border-color 0.3s, background 0.3s; }
+.challenge.done { border-color: var(--primary-2); background: linear-gradient(180deg, color-mix(in srgb, var(--primary-soft) 40%, var(--card)), var(--card)); }
+.ch-icon { width: 46px; height: 46px; border-radius: 15px; background: var(--primary-soft); color: var(--accent-text); display: grid; place-items: center; }
+:root[data-theme='dark'] .ch-icon { color: #d6f5e4; }
+
+/* ===== Group activity / cards ===== */
+.group-activity { transition: transform 0.2s var(--ease); }
+.group-activity:active { transform: scale(0.99); }
+.group-card { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); color: inherit; transition: transform 0.25s var(--ease), box-shadow 0.25s; }
+.group-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.group-cover { position: relative; height: 112px; background: linear-gradient(135deg, var(--primary), var(--primary-2)); background-size: cover; background-position: center; display: grid; place-items: center; }
+.cover-initials { font-size: 2.6rem; font-weight: 900; color: rgba(255,255,255,0.85); }
+.cover-role { position: absolute; top: 10px; inset-inline-start: 10px; }
+.group-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.group-hero { display: flex; align-items: center; gap: 16px; }
+.group-hero-img { width: 84px; height: 84px; border-radius: 24px; background: linear-gradient(135deg, var(--primary), var(--primary-2)); background-size: cover; background-position: center; display: grid; place-items: center; flex-shrink: 0; box-shadow: var(--shadow); }
+.group-hero-img .cover-initials { font-size: 2rem; }
+.group-hero-img.sm { width: 56px; height: 56px; border-radius: 16px; }
+.invite-code { font-size: 2rem; font-weight: 800; letter-spacing: 0.18em; padding: 14px; border-radius: 16px; background: var(--surface-2); color: var(--accent-text); direction: ltr; }
+
+/* ===== Prayer modal ===== */
+.status-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.status-opt { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; padding: 14px 8px; border-radius: 18px; border: 2px solid var(--border); background: var(--bg); transition: border-color 0.2s, background 0.2s, transform 0.15s; }
+.status-opt:active:not([disabled]) { transform: scale(0.97); }
+.status-opt.on { border-color: var(--primary-2); background: var(--primary-soft); }
+:root[data-theme='dark'] .status-opt.on { color: #d6f5e4; }
+.status-opt[disabled] { opacity: 0.45; cursor: not-allowed; }
+.status-opt .icon { color: var(--accent-text); margin-bottom: 4px; }
+:root[data-theme='dark'] .status-opt.on .icon { color: #d6f5e4; }
+
+/* ===== Group prayers tab ===== */
+.prayer-summary { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; }
+.ps-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.member-prayers { display: flex; flex-direction: column; }
+.mp-head, .mp-row { display: grid; grid-template-columns: minmax(110px, 1.8fr) repeat(5, 1fr); align-items: center; gap: 4px; padding: 8px 0; border-bottom: 1px solid var(--border); text-align: center; }
+.mp-head { padding-top: 0; }
+.mp-row:last-child { border-bottom: 0; }
+.mp-row > span:first-child { text-align: start; }
+.mp-dot { width: 26px; height: 26px; margin: 0 auto; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; color: #fff; }
+.mp-dot.on { background: var(--primary-2); animation: pop 0.4s var(--ease); }
+@media (max-width: 420px) { .mp-head, .mp-row { grid-template-columns: minmax(80px, 1.5fr) repeat(5, 1fr); } .mp-head span { font-size: 0.7rem; } }
+
+/* ===== Podium & ranking ===== */
+.podium { max-width: 520px; margin-inline: auto; width: 100%; display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 8px; padding-top: 18px; }
+.podium-step { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-width: 0; position: relative; }
+.podium-name { font-size: 0.9rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.podium-avatar { border: 3px solid var(--surface-2); }
+.podium-avatar.first { border-color: var(--gold); box-shadow: 0 0 0 4px var(--gold-soft); }
+.podium-crown { color: var(--gold); margin-bottom: -4px; }
+.podium-block { width: 100%; border-radius: 16px 16px 6px 6px; display: grid; place-items: center; font-size: 1.6rem; font-weight: 900; color: #fff; background: linear-gradient(180deg, var(--primary-2), var(--primary)); }
+.rank-1 .podium-block { height: 110px; background: linear-gradient(180deg, #e3c154, #b9921c); color: #3a2f08; }
+.rank-2 .podium-block { height: 78px; background: linear-gradient(180deg, #aab4c2, #7f8b9b); }
+.rank-3 .podium-block { height: 56px; background: linear-gradient(180deg, #d19a6a, #a8693a); }
+.rank-card { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-sm); }
+.rank-card.me { border-color: var(--primary-2); background: color-mix(in srgb, var(--primary-soft) 35%, var(--card)); }
+.rank-n { width: 28px; text-align: center; font-weight: 800; color: var(--text-2); display: inline-grid; place-items: center; }
+.breakdown { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.bd-item { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); }
+.prize-card { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--radius); background: linear-gradient(135deg, var(--hero-from), var(--hero-to)); color: #fff; box-shadow: var(--shadow); }
+.prize-card .icon { color: var(--gold); }
+.winners { border-color: var(--gold); background: var(--gold-soft); }
+.winners h3 { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+.month-nav strong { font-size: 1.1rem; }
+
+/* ===== Penalties ===== */
+.penalty-row { padding: 12px 0; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+.penalty-row:last-child { border-bottom: 0; }
+.excuse { background: var(--surface-2); padding: 8px 12px; border-radius: 12px; }
+
+/* ===== Social ===== */
+.dua { display: flex; flex-direction: column; gap: 10px; }
+.dua-text { font-size: 1.1rem; line-height: 1.9; padding: 4px 2px; }
+.dua-mini { padding: 8px 12px; border-radius: 12px; background: var(--surface-2); }
+.feed-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.feed-item:last-child { border-bottom: 0; }
+.emoji-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg); font-size: 1.2rem; transition: transform 0.15s var(--ease); }
+.emoji-btn:hover { transform: scale(1.15); background: var(--surface-2); }
+
+/* ===== Profile ===== */
+.profile-head { display: flex; align-items: center; gap: 18px; }
+.badges-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.ach { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 12px 6px; border-radius: 16px; background: var(--surface-2); color: var(--text-2); opacity: 0.7; }
+.ach.on { background: var(--gold-soft); color: var(--text); opacity: 1; border: 1px solid var(--gold); }
+.ach-icon { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--card); }
+.ach.on .ach-icon { background: var(--gold); color: #3a2f08; }
+@media (max-width: 420px) { .profile-head { flex-direction: column; text-align: center; } .profile-head .row { justify-content: center; } }

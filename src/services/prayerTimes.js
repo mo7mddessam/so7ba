@@ -20,6 +20,34 @@ async function getTimings(date) {
   return data.timings;
 }
 
+export async function getDayTimes(at = new Date()) {
+  let date = dayOf(at);
+  let t = await getTimings(date);
+  let now = toMin(clockOf(at));
+  if (now < toMin(t.Fajr)) {
+    date = dayOf(new Date(at.getTime() - 24 * 60 * 60 * 1000));
+    t = await getTimings(date);
+    now += 1440;
+  }
+  const at_ = (min) => new Date(at.getTime() + (min - now) * 60000).toISOString();
+  const bounds = {
+    fajr: [toMin(t.Fajr), toMin(t.Sunrise)],
+    dhuhr: [toMin(t.Dhuhr), toMin(t.Asr)],
+    asr: [toMin(t.Asr), toMin(t.Maghrib)],
+    maghrib: [toMin(t.Maghrib), toMin(t.Isha)],
+    isha: [toMin(t.Isha), toMin(t.Fajr) + 1440],
+  };
+  return {
+    date,
+    server_time: at.toISOString(),
+    prayers: Object.entries(bounds).map(([prayer, [s, e]]) => ({
+      prayer,
+      start: at_(s),
+      end: at_(e),
+    })),
+  };
+}
+
 export async function getPrayerTime(prayer, at) {
   let date = dayOf(at);
   let t = await getTimings(date);

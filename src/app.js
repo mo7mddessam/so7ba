@@ -38,6 +38,6 @@ app.use('/leaderboard', leaderboardRoutes);
 app.use('/nawafil', naflRoutes);
 app.use('/trees', treeRoutes);
 app.use('/streak', streakRoutes);
-app.use(errorHandler);
 app.use('/notifications', notificationRoutes);
+app.use(errorHandler);
 export default app;

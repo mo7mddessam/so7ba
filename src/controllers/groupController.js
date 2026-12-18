@@ -13,12 +13,16 @@ import {
   leaveGroup,
   transferOwnership,
   updatePenaltySettings,
-  previewGroup
+  previewGroup,
+  groupDetails,
 } from '../services/groupService.js';
 
 export async function create(req, res, next) {
   try {
-    const group = await createGroup(req.user.id, { name: req.body.name });
+    const group = await createGroup(req.user.id, {
+      name: req.body.name,
+      description: req.body.description,
+    });
     res.status(201).json(group);
   } catch (err) {
     next(err);
@@ -160,6 +164,14 @@ export async function penaltySettings(req, res, next) {
 export async function preview(req, res, next) {
   try {
     res.status(200).json(await previewGroup(req.query.invite_code));
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function details(req, res, next) {
+  try {
+    res.status(200).json(await groupDetails(req.user.id, req.params.groupId));
   } catch (err) {
     next(err);
   }

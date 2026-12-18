@@ -93,11 +93,10 @@ export async function getGroupToday(userId, groupId) {
     prayers: Object.fromEntries(
       PRAYERS.map((p) => {
         const log = logs.find((l) => l.user_id === u.id && l.prayer === p);
-        let status = log?.status ?? null;
-        if (u.gender === 'female' && ['jamaa', 'alone', 'excused'].includes(status)) {
-          status = 'prayed';
-        }
-        return [p, status];
+        // Privacy: other members only learn WHETHER a prayer was recorded,
+        // never how (jamaa / alone / qadaa / missed / excused).
+        const recorded = ['jamaa', 'alone', 'qadaa', 'excused'].includes(log?.status);
+        return [p, recorded ? 'prayed' : null];
       })
     ),
   }));

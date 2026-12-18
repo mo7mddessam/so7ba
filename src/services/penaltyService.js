@@ -23,6 +23,7 @@ export async function listPenalties(userId, groupId) {
 
   return penalties.map((p) => ({
     id: p.id,
+    user_id: p.user_id,
     name: p.User.display_name,
     date: p.date,
     prayer: p.prayer,

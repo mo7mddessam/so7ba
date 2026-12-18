@@ -1,4 +1,5 @@
-import { logPrayer, getToday,getGroupToday } from '../services/prayerService.js';
+import { logPrayer, getToday, getGroupToday } from '../services/prayerService.js';
+import { getDayTimes } from '../services/prayerTimes.js';
 
 export async function log(req, res, next) {
   try {
@@ -17,6 +18,14 @@ export async function todayList(req, res, next) {
 export async function groupToday(req, res, next) {
   try {
     res.json(await getGroupToday(req.user.id, req.params.groupId));
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function times(req, res, next) {
+  try {
+    res.json(await getDayTimes(new Date()));
   } catch (err) {
     next(err);
   }

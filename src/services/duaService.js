@@ -30,6 +30,7 @@ export async function listDuas(userId, groupId) {
 
   return duas.map((d) => ({
     id: d.id,
+    user_id: d.user_id,
     name: d.User.display_name,
     text: d.text,
     amens: d.DuaAmens.length,
