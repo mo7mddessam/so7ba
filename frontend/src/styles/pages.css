@@ -144,3 +144,26 @@
 .ach-icon { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--card); }
 .ach.on .ach-icon { background: var(--gold); color: #3a2f08; }
 @media (max-width: 420px) { .profile-head { flex-direction: column; text-align: center; } .profile-head .row { justify-content: center; } }
+
+.members-prayer-grid,
+.prayer-matrix {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.members-prayer-table,
+.prayer-table {
+  min-width: 520px;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.member-name-cell {
+  min-width: 135px;
+  max-width: 210px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: start;
+  unicode-bidi: plaintext;
+}
